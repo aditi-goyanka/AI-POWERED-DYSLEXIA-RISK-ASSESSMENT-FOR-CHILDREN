@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+
+  <head>
+    <title>Cognitive Test</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+  </head>
+
+  <body>
+
+    <div class="container">
+
+      <h2>Cognitive Test</h2>
+
+      <!-- ================= MATH TEST ================= -->
+      <h3> Math Test</h3>
+
+      <div id="mathContainer"></div>
+
+      <button onclick="checkMath()">Check Answers</button>
+
+      <p id="mathResult"></p>
+
+      <hr>
+
+      <!-- ================= MAZE GAME ================= -->
+      <h3> Maze Game</h3>
+      <p>Use arrow keys to reach the green box</p>
+
+      <div id="maze"
+        style="width:300px;height:300px;border-radius:10px;border:2px solid black;position:relative;margin:auto;background:#f9f9f9;">
+
+        <!-- WALLS -->
+        <div style="position:absolute;width:200px;height:10px;background:black;top:50px;left:50px;"></div>
+        <div style="position:absolute;width:10px;height:150px;background:black;top:50px;left:240px;"></div>
+
+        <!-- PLAYER -->
+        <div id="player"
+          style="width:20px;height:20px;background:red;border-radius:50%;position:absolute;top:0;left:0;"></div>
+
+        <!-- GOAL -->
+        <div id="goal"
+          style="width:20px;height:20px;background:green;border-radius:50%;position:absolute;bottom:0;right:0;"></div>
+
+      </div>
+
+      <p>⏱ Time: <span id="time">0</span></p>
+
+      <br>
+      <a href="/dashboard">⬅ Back</a>
+
+    </div>
+
+    <script>
+      let questions = [];
+      let x = 0, y = 0;
+      let time = 0;
+
+      const mazeLimit = 280;
+
+      // ================= TIMER =================
+      setInterval(() => {
+        time++;
+        document.getElementById("time").innerText = time;
+      }, 1000);
+
+      // ================= GENERATE MATH =================
+      function generateQuestions() {
+        let container = document.getElementById("mathContainer");
+        container.innerHTML = "";
+
+        questions = [];
+
+        for (let i = 0; i < 3; i++) {
+          let a = Math.floor(Math.random() * 10) + 1;
+          let b = Math.floor(Math.random() * 10) + 1;
+
+          let op = Math.random() > 0.5 ? "+" : "-";
+          let correct = op === "+" ? a + b : a - b;
+
+          questions.push(correct);
+
+          container.innerHTML += `
+            <p>${a} ${op} ${b} = 
+            <input id="ans${i}" required></p>
+        `;
+        }
+      }
+
+      // ================= CHECK MATH =================
+      function checkMath() {
+        let score = 0;
+
+        for (let i = 0; i < questions.length; i++) {
+          let user = parseInt(document.getElementById(`ans${i}`).value);
+
+          if (user === questions[i]) score++;
+        }
+
+        let finalScore = score / questions.length;
+
+        document.getElementById("mathResult").innerHTML =
+          "Score: " + (finalScore * 100) + "%";
+
+        // SAVE TO BACKEND
+        fetch("/submit_math_ajax?score=" + finalScore);
+      }
+
+      // ================= MAZE =================
+      document.onkeydown = function (e) {
+
+        let newX = x;
+        let newY = y;
+
+        if (e.key === "ArrowRight") newX += 10;
+        if (e.key === "ArrowLeft") newX -= 10;
+        if (e.key === "ArrowUp") newY -= 10;
+        if (e.key === "ArrowDown") newY += 10;
+
+        // boundary control
+        if (newX >= 0 && newX <= mazeLimit && newY >= 0 && newY <= mazeLimit) {
+          x = newX;
+          y = newY;
+        }
+
+        document.getElementById("player").style.left = x + "px";
+        document.getElementById("player").style.top = y + "px";
+
+        // WIN CONDITION
+        if (x > 250 && y > 250) {
+          alert(" Maze Completed!");
+
+          fetch("/submit_maze?time=" + time)
+            .then(() => window.location.href = "/dashboard");
+        }
+      };
+
+      // RUN ON LOAD
+      generateQuestions();
+    </script>
+
+  </body>
+
+</html>

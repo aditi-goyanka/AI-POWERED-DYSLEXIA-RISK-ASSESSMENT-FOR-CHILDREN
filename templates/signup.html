@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+
+  <head>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+  </head>
+
+  <body>
+    <div class="container">
+
+      <h2>Signup</h2>
+
+      <form method="post">
+        <input name="name" placeholder="Name" required>
+        <input name="email" placeholder="Email" required>
+        <input name="password" type="password" required>
+        <button>Register</button>
+      </form>
+
+      <a href="/">Back to Login</a>
+
+    </div>
+
+  </body>
+
+</html>

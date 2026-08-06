@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+
+  <head>
+    <title>Result</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+  </head>
+
+  <body>
+
+    <div class="container">
+
+      <h2>Dyslexia Assessment</h2>
+
+      <h3 class="{{ 'normal' if final=='Normal' else 'risk' if final=='At Risk' else 'dyslexic' }}">
+        {{final}}
+      </h3>
+
+      <h4>Risk Level: {{risk}}%</h4>
+
+      <hr>
+
+      <p> Eye: {{eye}}%</p>
+      <p> Writing: {{writing}}%</p>
+      <p> Cognitive: {{cognitive}}%</p>
+
+      <br>
+
+      <a href="/download">Download Report</a>
+
+      <br><br>
+
+      <!-- BAR GRAPH -->
+      <div style="width:350px;height:250px;margin:auto;">
+        <canvas id="barChart"></canvas>
+      </div>
+
+      <br>
+
+      <!-- PIE GRAPH -->
+      <div style="width:250px;height:250px;margin:auto;">
+        <canvas id="pieChart"></canvas>
+      </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+      const eye = parseFloat("{{eye}}");
+      const writing = parseFloat("{{writing}}");
+      const cognitive = parseFloat("{{cognitive}}");
+      const risk = parseFloat("{{risk}}");
+
+      // BAR
+      new Chart(document.getElementById("barChart"), {
+        type: 'bar',
+        data: {
+          labels: ['Eye', 'Writing', 'Cognitive'],
+          datasets: [{
+            label: 'Scores (%)',
+            data: [eye, writing, cognitive]
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false
+        }
+      });
+
+      // PIE
+      new Chart(document.getElementById("pieChart"), {
+        type: 'pie',
+        data: {
+          labels: ['Risk', 'Safe'],
+          datasets: [{
+            data: [risk, 100 - risk]
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false
+        }
+      });
+    </script>
+
+  </body>
+
+</html>

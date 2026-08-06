@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+
+  <head>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+  </head>
+
+  <body>
+
+    <div class="container">
+
+      <h2>Eye Movement Test</h2>
+
+      <p>Read the sentence below while camera tracks your eyes</p>
+
+      <div style="background:#eee;padding:15px;border-radius:10px;">
+        <b>The quick brown fox jumps over the lazy dog.</b>
+      </div>
+
+      <br>
+
+      <button onclick="startEye()">Start</button>
+      <button onclick="stopEye()">Stop</button>
+
+      <br><br>
+
+      <button onclick="finish()">Finish Test</button>
+
+    </div>
+
+    <script>
+      function startEye() {
+        window.open("/start_eye");
+      }
+
+      function stopEye() {
+        alert("Press Q in camera window to stop");
+      }
+
+      function finish() {
+        window.location.href = "/dashboard";
+      }
+    </script>
+
+  </body>
+
+</html>
